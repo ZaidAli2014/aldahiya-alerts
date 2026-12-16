@@ -357,14 +357,13 @@ async function dispatchNextRun() {
   const deadline = Date.now() + loopMinutes * 60 * 1000;
   // جدولة التشغيل التالي قبل نهاية المهلة بقليل لضمان استمرارية بلا انقطاع
   let dispatched = false;
-  const dispatchAt = deadline - 15000;
+  const dispatchAt = deadline - 30000;
   while (Date.now() < deadline) {
     if (!state.chatId) await ensureChatId(state);
     await checkOnce(state);
     const now = Date.now();
     if (!dispatched && now >= dispatchAt) {
-      dispatched = true;
-      await dispatchNextRun();
+      dispatched = await dispatchNextRun();
     }
     const remaining = deadline - now;
     if (remaining <= 0) break;
