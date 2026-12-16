@@ -7,6 +7,7 @@ const core = require('./aldahiya-core.cjs');
 const CFG = JSON.parse(fs.readFileSync(path.join(__dirname, 'config.json'), 'utf8'));
 const TG_TOKEN = process.env.TELEGRAM_BOT_TOKEN || '';
 const GH_TOKEN = process.env.GITHUB_TOKEN || '';
+const DISPATCH_TOKEN = process.env.DISPATCH_TOKEN || '';
 const REPO = process.env.GITHUB_REPOSITORY || '';
 const RUN_ONCE = process.argv.includes('--once') || process.env.RUN_ONCE === '1';
 const ISSUE_TITLE = 'aldahiya-state';
@@ -312,10 +313,36 @@ async function checkOnce(state) {
   }
 }
 
+/* ===== سلسلة التشغيل الذاتي (workflow_dispatch) ===== */
+async function dispatchNextRun() {
+  if (!DISPATCH_TOKEN || !REPO) return false;
+  try {
+    const res = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/monitor.yml/dispatches`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${DISPATCH_TOKEN}`,
+        'Accept': 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28',
+        'User-Agent': 'aldahiya-monitor',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ ref: 'main', inputs: { once: '0' } }),
+      signal: AbortSignal.timeout(20000)
+    });
+    if (res.status === 204 || res.ok) { log('next run dispatched successfully'); return true; }
+    const t = await res.text().catch(() => '');
+    errLog('dispatch failed:', res.status, t.slice(0, 200));
+    return false;
+  } catch (e) {
+    errLog('dispatch error:', e.message);
+    return false;
+  }
+}
+
 /* ===== التشغيل ===== */
 (async () => {
   const state = await loadState();
-  log(`start symbols=${CFG.symbols.join(',')} interval=${CFG.interval} minScore=${CFG.minScore} once=${RUN_ONCE} gh=${!!GH_TOKEN} tg=${!!TG_TOKEN}`);
+  log(`start symbols=${CFG.symbols.join(',')} interval=${CFG.interval} minScore=${CFG.minScore} once=${RUN_ONCE} gh=${!!GH_TOKEN} tg=${!!TG_TOKEN} dispatch=${!!DISPATCH_TOKEN}`);
   if (!state.chatId) await ensureChatId(state);
 
   if (RUN_ONCE) {
@@ -324,11 +351,20 @@ async function checkOnce(state) {
     return;
   }
 
-  const deadline = Date.now() + (CFG.loopMinutes || 14.5) * 60 * 1000;
+  const loopMinutes = CFG.loopMinutes || 345;
+  const deadline = Date.now() + loopMinutes * 60 * 1000;
+  // جدولة التشغيل التالي قبل نهاية المهلة بقليل لضمان استمرارية بلا انقطاع
+  let dispatched = false;
+  const dispatchAt = deadline - 15000;
   while (Date.now() < deadline) {
     if (!state.chatId) await ensureChatId(state);
     await checkOnce(state);
-    const remaining = deadline - Date.now();
+    const now = Date.now();
+    if (!dispatched && now >= dispatchAt) {
+      dispatched = true;
+      await dispatchNextRun();
+    }
+    const remaining = deadline - now;
     if (remaining <= 0) break;
     await sleep(Math.min(CFG.pollMs || 8000, remaining));
   }

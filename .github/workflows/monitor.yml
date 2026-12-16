@@ -2,7 +2,8 @@ name: Aldahiya Cloud Monitor
 
 on:
   schedule:
-    - cron: '*/5 * * * *'
+    # احتياطي يومي فقط (التشغيل الأساسي ذاتي السلسلة كل ~5 ساعات و45 دقيقة)
+    - cron: '17 3 * * *'
   workflow_dispatch:
     inputs:
       once:
@@ -21,7 +22,7 @@ concurrency:
 jobs:
   monitor:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 358
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -30,6 +31,7 @@ jobs:
       - name: Run Aldahiya monitor
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          DISPATCH_TOKEN: ${{ secrets.DISPATCH_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RUN_ONCE: ${{ github.event.inputs.once == '1' && '1' || '' }}
         run: node monitor.cjs
