@@ -1,0 +1,14 @@
+{
+  "name": "aldahiya-cloud",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Aldahiya 1m cloud monitor -> Telegram + ntfy",
+  "main": "monitor.cjs",
+  "scripts": {
+    "start": "node monitor.cjs",
+    "once": "node monitor.cjs --once"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

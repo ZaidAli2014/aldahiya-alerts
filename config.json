@@ -1,0 +1,11 @@
+{
+  "symbols": ["BTCUSDT", "ETHUSDT", "SOLUSDT"],
+  "interval": "1m",
+  "minScore": 7,
+  "ntfyTopic": "aldahiya-563b75328dad",
+  "telegramBot": "AccountsHamsa_bot",
+  "pollMs": 8000,
+  "loopMinutes": 14.5,
+  "alertFreshSec": 90,
+  "holdMin1m": 75
+}
