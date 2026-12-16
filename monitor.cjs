@@ -351,7 +351,9 @@ async function dispatchNextRun() {
     return;
   }
 
-  const loopMinutes = CFG.loopMinutes || 345;
+  const envLoop = Number(process.env.LOOP_MINUTES);
+  const loopMinutes = (isFinite(envLoop) && envLoop > 0) ? envLoop : (CFG.loopMinutes || 345);
+  log('loop minutes =', loopMinutes);
   const deadline = Date.now() + loopMinutes * 60 * 1000;
   // جدولة التشغيل التالي قبل نهاية المهلة بقليل لضمان استمرارية بلا انقطاع
   let dispatched = false;

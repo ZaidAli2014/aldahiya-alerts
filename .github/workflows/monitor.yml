@@ -10,6 +10,10 @@ on:
         description: 'Run a single check then exit (1 = yes)'
         required: false
         default: '0'
+      loop_minutes:
+        description: 'Override loop duration in minutes (empty = config default)'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -34,4 +38,5 @@ jobs:
           DISPATCH_TOKEN: ${{ secrets.DISPATCH_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RUN_ONCE: ${{ github.event.inputs.once == '1' && '1' || '' }}
+          LOOP_MINUTES: ${{ github.event.inputs.loop_minutes }}
         run: node monitor.cjs
