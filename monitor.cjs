@@ -5,7 +5,7 @@ const path = require('path');
 const core = require('./aldahiya-core.cjs');
 
 const CFG = JSON.parse(fs.readFileSync(path.join(__dirname, 'config.json'), 'utf8'));
-const TG_TOKEN = process.env.TELEGRAM_BOT_TOKEN || '';
+const TG_TOKEN = CFG.useTelegram ? (process.env.TELEGRAM_BOT_TOKEN || '') : '';
 const GH_TOKEN = process.env.GITHUB_TOKEN || '';
 const DISPATCH_TOKEN = process.env.DISPATCH_TOKEN || '';
 const REPO = process.env.GITHUB_REPOSITORY || '';
@@ -223,7 +223,7 @@ async function sendNtfy(title, message, tags) {
         message,
         priority: 4,
         tags: tags || ['bell'],
-        click: 'https://t.me/' + CFG.telegramBot
+        click: CFG.siteUrl || 'https://aldahiya-mobile.vercel.app'
       }),
       signal: AbortSignal.timeout(15000)
     });

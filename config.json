@@ -1,9 +1,10 @@
 {
-  "symbols": ["BTCUSDT", "ETHUSDT", "SOLUSDT"],
+  "symbols": ["BTCUSDT"],
   "interval": "1m",
   "minScore": 7,
   "ntfyTopic": "aldahiya-563b75328dad",
-  "telegramBot": "FastWay1_bot",
+  "useTelegram": false,
+  "siteUrl": "https://aldahiya-mobile.vercel.app",
   "pollMs": 8000,
   "loopMinutes": 345,
   "alertFreshSec": 90,
