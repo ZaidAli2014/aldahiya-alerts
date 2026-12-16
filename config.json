@@ -3,7 +3,7 @@
   "interval": "1m",
   "minScore": 7,
   "ntfyTopic": "aldahiya-563b75328dad",
-  "telegramBot": "AccountsHamsa_bot",
+  "telegramBot": "FastWay1_bot",
   "pollMs": 8000,
   "loopMinutes": 345,
   "alertFreshSec": 90,

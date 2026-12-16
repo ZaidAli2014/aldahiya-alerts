@@ -201,7 +201,10 @@ async function sendTelegram(state, title, lines) {
   if (!j || !j.ok) {
     errLog('telegram send failed:', j && j.description ? j.description : 'unknown');
     // إذا حُظر البوت أو تغيّر الشات نعيد اكتشافه لاحقاً
-    if (j && j.error_code === 403) { state.chatId = null; state.welcomeSent = false; }
+    if (j && (j.error_code === 403 || j.error_code === 400)) {
+      state.chatId = null; state.welcomeSent = false;
+      await saveState(state);
+    }
     return false;
   }
   return true;
